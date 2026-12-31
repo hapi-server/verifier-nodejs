@@ -114,7 +114,7 @@ function report (r, url, obj, opts) {
   } else {
     r.stats.passes.push(obj)
     if (firstshush) {
-      if (reqOpts.output !== 'json') { writeNote('Passes are being suppressed.', '', res) }
+      writeNote('Passes are being suppressed.', '', res, reqOpts.output)
     }
     if (report.shushon === false) {
       if (reqOpts.output !== 'json') { writeResult(obj, 'pass', res) }
@@ -124,7 +124,9 @@ function report (r, url, obj, opts) {
   if (obj.error && stop) {
     if (abort) {
       const msg = 'Cannot continue any validation tests due to last failure.'
-      if (reqOpts.output === 'html') {
+      if (reqOpts.output === 'json') {
+        summary(r)
+      } else if (reqOpts.output === 'html') {
         res.end(`<br><font style='color:red'>${msg}</font></body></html>`)
       } else if (reqOpts.output === 'console') {
         console.log('\n' + clc.red(msg + ' Exiting with signal 1.'))
@@ -170,7 +172,8 @@ function rmHTML (str) {
 //    .replace(/<a .*?>(.*)<\/a>/gi, '$1')
 }
 
-function writeNote (msg, style, res) {
+function writeNote (msg, style, res, output) {
+  if (output === 'json') return
   if (res) {
     res.write(msg + '<br>')
   } else {

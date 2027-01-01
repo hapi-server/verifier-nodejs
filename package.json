@@ -27,6 +27,7 @@
     "yargs": "^17.7.1"
   },
   "scripts": {
+    "test": "node test/report-json.js",
     "postinstall": "git submodule update --init --recursive",
     "start": "node verify.js --port 9999",
     "start2": "node verify.js --port 9999 --plotserver 'http://localhost:5000/'"

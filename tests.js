@@ -306,7 +306,7 @@ function run (opts, clientRequest, clientResponse) {
     const url = encodeURI(opts.url + '/info?id=' + id)
 
     report(r, url)
-    writeNote('Testing that HAPI 2 syntax (id= instead of dataset=) is supported', '', r.res)
+    writeNote('Testing that HAPI 2 syntax (id= instead of dataset=) is supported', '', r.res, r.opts.output)
     request(requestOptions(url, opts, timeoutString), function (err, res, body) {
       if (err) {
         if (infoUsingID.tries === 0) {
@@ -426,7 +426,7 @@ function run (opts, clientRequest, clientResponse) {
       }
 
       if (!report(r, url, is.HTTP200(res), rargs)) {
-        _nextDataset(r, id)
+        if (!rargs.abort) _nextDataset(r, id)
         return
       }
 
@@ -435,7 +435,7 @@ function run (opts, clientRequest, clientResponse) {
       report(r, url, is.LastModifiedGiven(res.headers), { warn: true })
 
       if (!report(r, url, is.JSONParsable(body), rargs)) {
-        _nextDataset(r, id)
+        if (!rargs.abort) _nextDataset(r, id)
         return
       }
 
@@ -692,6 +692,7 @@ function run (opts, clientRequest, clientResponse) {
       if (!start || !stop) {
         const desc = 'Need at least startDate and stopDate or sampleStartDate and sampleStopDate to continue.'
         report(r, url, { description: desc, error: true, got: 'To abort' }, { abort: true })
+        return
       }
       if (json.cadence && validCadence) {
         dataTimeout = 'datasample10xcadence'
@@ -740,7 +741,7 @@ function run (opts, clientRequest, clientResponse) {
           '&time.max=' + r.catalog[id].stopToUse)
 
     report(r, url)
-    writeNote('Testing that HAPI 2 syntax (time.min/time.max instead of start/stop) is supported', '', r.res)
+    writeNote('Testing that HAPI 2 syntax (time.min/time.max instead of start/stop) is supported', '', r.res, r.opts.output)
     const reqOpts = requestOptions(url, opts, timeoutString, true)
 
     request(reqOpts, function (err, res, dataAll0Body) {
